@@ -27,6 +27,8 @@ h1{font-weight:300;font-size:clamp(30px,4.4vw,50px);line-height:1.1;margin:0 0 1
 h1 b{font-weight:700}
 h2{font-size:24px;font-weight:600;margin:0 0 6px;line-height:1.25}
 .sub{color:var(--mute);margin:0;max-width:70ch}
+.safe{display:inline-flex;align-items:flex-start;gap:10px;margin:16px 0 0;padding:10px 16px;border:1px solid #2e7d5b;background:#0f3a3a;border-radius:12px;color:#c9f5df;font-size:15px;line-height:1.45;max-width:70ch}
+.safe svg{flex:none;width:18px;height:18px;margin-top:2px}
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);margin-top:28px;align-items:stretch}
 .panel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:22px}
 .seg{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:16px}
@@ -100,6 +102,7 @@ a{color:var(--sky)}
 <div>
 <h1 data-h="h1"></h1>
 <p class="sub" data-h="lead"></p>
+<p class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-i="safe"></span></p>
 </div>
 <div class="lang" role="group" aria-label="Language 語言">
 <button id="lzh" aria-pressed="true">中文</button><button id="len" aria-pressed="false">EN</button>
@@ -182,6 +185,7 @@ const T={
 zh:{
  h1:'114 年全時員工全年總薪資中位數 <b>60.2 萬元</b>，你落在哪裡？',
  lead:'依主計總處「114 年受僱員工薪資中位數統計結果」，以本國籍全時受僱員工的十分位數與四分位數估算你的薪資排名。',
+ safe:'放心輸入：所有計算都在你的瀏覽器裡完成，薪資不會上傳到任何伺服器，也不會被記錄。上次輸入的數字只暫存在你自己的裝置上，方便下次打開。',
  modeAria:'輸入方式',modeY:'年薪（萬元）',modeM:'月薪 × 月數',lAnnual:'全年總薪資',uAnnual:'萬元／年',lMonthly:'月薪',uNT:'元',lMonths:'年領月數',uMonths:'個月',
  lSex:'性別',lAge:'年齡',none:'不指定',
  hint:'全年總薪資含經常性薪資、年終及績效獎金、加班費等，不含雇主負擔的勞健保與退休金。',
@@ -212,6 +216,7 @@ zh:{
 en:{
  h1:'Half of Taiwan’s full-time employees earned under <b>NT$602,000</b> in 2025. Where do you stand?',
  lead:'Based on DGBAS’s 2025 (ROC year 114) employee earnings median release. Your rank is estimated from the deciles and quartiles of total annual earnings for full-time employees of ROC nationality.',
+ safe:'Your data stays with you: everything is calculated in your browser. Your pay is never uploaded to any server or recorded. Your last entry is kept only on your own device for next time.',
  modeAria:'Input mode',modeY:'Annual pay',modeM:'Monthly × months',lAnnual:'Total annual earnings',uAnnual:'NT$ thousand / yr',lMonthly:'Monthly pay',uNT:'NT$',lMonths:'Months paid',uMonths:'months',
  lSex:'Gender',lAge:'Age',none:'Any',
  hint:'Total annual earnings include regular pay, year-end and performance bonuses and overtime; employer insurance and pension contributions are excluded.',
