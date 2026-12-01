@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>114年薪資落點 | Taiwan Salary Rank 2025</title>
+<meta name="description" content="輸入薪資，查看你在臺灣 114 年全時受僱員工全年總薪資中的排名。Enter your pay to see where you rank among Taiwan's full-time employees (2025).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 統計年報式的冷靜與精準，給上班族一個直接答案
+   IDEA: 一張航海圖：薪資分布是海床剖面，你的薪資是一枚定位標
+   PICTURE: 大幅分布曲線，左側被你超越的人數以粉紅填滿，中位數／平均數兩條航線
+   COLOUR and TYPE: 深海藍底、天空藍曲線、白字、訊號粉紅標記；Hanken Grotesk 數字 + Noto Sans TC
+   LAYOUT: 三條共用軸線的橫帶：最上（最高）為試算＋曲線，中為十分位階梯，下為族群比較 */
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f2f52;--line:#1d4471;--ink:#ffffff;--mute:#a9c3dc;--sky:#8fd3ff;--pink:#ff5c8a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hanken Grotesk","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.lang{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px;flex:none}
+.lang button{min-height:40px;min-width:48px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:600 14px inherit;font-family:inherit;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+h1{font-weight:300;font-size:clamp(30px,4.4vw,50px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+h1 b{font-weight:700}
+h2{font-size:24px;font-weight:600;margin:0 0 6px;line-height:1.25}
+.sub{color:var(--mute);margin:0;max-width:70ch}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);margin-top:28px;align-items:stretch}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:22px}
+.seg{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:16px}
+.seg button,.tabs button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:inherit;font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true],.tabs button[aria-pressed=true]{background:var(--sky);color:var(--bg);font-weight:600}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 6px}
+.inp{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.inp:focus-within{border-color:var(--sky);box-shadow:0 0 0 3px #8fd3ff40}
+.inp input{flex:1;min-height:52px;background:transparent;border:0;color:var(--ink);font:600 22px "Hanken Grotesk",sans-serif;outline:none;width:100%}
+.inp span{color:var(--mute);font-size:14px;white-space:nowrap}
+.row2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px}
+.sel{width:100%;min-height:52px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;font-family:inherit}
+.sel:focus{border-color:var(--sky);outline:none;box-shadow:0 0 0 3px #8fd3ff40}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.res{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.big{font-size:clamp(52px,7vw,84px);font-weight:700;line-height:1;color:var(--pink);font-variant-numeric:tabular-nums}
+.big small{font-size:.35em;font-weight:400;color:var(--ink);margin-left:6px}
+.verdict{font-size:18px;margin:10px 0 0}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.fact{background:var(--bg);border-radius:10px;padding:10px 12px}
+.fact b{display:block;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fact span{font-size:13px;color:var(--mute)}
+.ranks{display:grid;gap:10px;margin-top:16px}
+.rk{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:15px}
+.rk .t{color:var(--mute);line-height:1.25}.rk .t small{display:block;font-size:13px}
+.rk .tr{height:10px;background:var(--bg);border-radius:5px;position:relative;overflow:hidden}
+.rk .tr i{position:absolute;inset:0 auto 0 0;background:var(--pink);border-radius:5px}
+.rk.all .tr i{background:var(--sky)}
+.rk b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chart{display:flex;flex-direction:column}
+.fig{position:relative;flex:1;min-height:360px;max-height:560px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.strip{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:20px 0 28px}
+.kpi b{display:block;font-size:clamp(30px,3.6vw,42px);font-weight:300;line-height:1.1;white-space:nowrap}
+.kpi span{color:var(--mute);font-size:14px}
+.kpi em{font-style:normal;color:var(--sky);font-size:14px;margin-left:4px}
+.ladder{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;align-items:end;height:220px}
+.step{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
+.step .bar{background:linear-gradient(180deg,var(--sky),#3d8fc9);border-radius:6px 6px 0 0}
+.step.me .bar{background:linear-gradient(180deg,var(--pink),#c23462)}
+.step .v{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.step .k{font-size:13px;color:var(--mute);padding-top:6px;border-top:1px solid var(--line);margin-top:4px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin:18px 0}
+.tabs button{flex:1 1 auto;padding:0 14px}
+.bars{display:grid;gap:6px;position:relative}
+.br{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:15px}
+.br .t{text-align:right;color:var(--mute);line-height:1.25}
+.br .track{position:relative;height:22px}
+.br .fill{position:absolute;inset:0 auto 0 0;background:var(--sky);border-radius:0 5px 5px 0;opacity:.85}
+.br.over .fill{background:#4f7aa6}
+.br .n{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.br .n small{display:block;font-size:13px;color:var(--mute)}
+.mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--pink);pointer-events:none}
+.marklab{position:absolute;top:-26px;transform:translateX(-50%);font-size:13px;color:var(--pink);white-space:nowrap}
+.gsum{margin:0 0 18px;font-size:17px}
+.gsum b{color:var(--pink)}
+.notes{color:var(--mute);font-size:14px}
+.notes li{margin-bottom:6px}
+a{color:var(--sky)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.ladder{height:180px;gap:3px}.step .v{font-size:12px}.br{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) 3.8em;gap:8px;font-size:14px}.fig{min-height:300px}.top{flex-direction:column-reverse}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<div class="top">
+<div>
+<h1 data-h="h1"></h1>
+<p class="sub" data-h="lead"></p>
+</div>
+<div class="lang" role="group" aria-label="Language 語言">
+<button id="lzh" aria-pressed="true">中文</button><button id="len" aria-pressed="false">EN</button>
+</div>
+</div>
+</div></header>
+
+<section class="band"><div class="wrap hero">
+<div class="panel">
+<div class="seg" role="group" data-a="modeAria">
+<button id="mY" aria-pressed="true" data-i="modeY"></button>
+<button id="mM" aria-pressed="false" data-i="modeM"></button>
+</div>
+<div id="fY">
+<label for="annual" data-i="lAnnual"></label>
+<div class="inp"><input id="annual" type="number" inputmode="decimal" min="0" step="0.1" value="72"><span data-i="uAnnual"></span></div>
+</div>
+<div id="fM" hidden>
+<div class="row2">
+<div><label for="monthly" data-i="lMonthly"></label><div class="inp"><input id="monthly" type="number" inputmode="numeric" min="0" step="500" value="48000"><span data-i="uNT"></span></div></div>
+<div><label for="months" data-i="lMonths"></label><div class="inp"><input id="months" type="number" inputmode="decimal" min="1" step="0.5" value="14"><span data-i="uMonths"></span></div></div>
+</div>
+</div>
+<div class="row2" style="grid-template-columns:1fr 1fr">
+<div><label for="sex" data-i="lSex"></label><select id="sex" class="sel"></select></div>
+<div><label for="age" data-i="lAge"></label><select id="age" class="sel"></select></div>
+</div>
+<p class="hint" data-i="hint"></p>
+<div class="res" aria-live="polite">
+<div class="big" id="pct">–</div>
+<p class="verdict" id="verdict"></p>
+<div class="facts">
+<div class="fact"><b id="fA">–</b><span data-i="fA"></span></div>
+<div class="fact"><b id="fMed">–</b><span data-i="fMed"></span></div>
+<div class="fact"><b id="fMean">–</b><span data-i="fMean"></span></div>
+<div class="fact"><b id="fD">–</b><span data-i="fD"></span></div>
+</div>
+<div class="ranks" id="ranks"></div>
+</div>
+</div>
+<div class="panel chart">
+<h2 data-i="chH"></h2>
+<p class="sub" style="font-size:14px" data-i="chS"></p>
+<div class="fig"><svg id="svg" role="img"></svg></div>
+<div class="legend"><span><i style="background:var(--sky)"></i><span data-i="lgD"></span></span><span><i style="background:#fff"></i><span data-i="lgMed"></span></span><span><i style="background:#ffd166"></i><span data-i="lgMean"></span></span><span><i style="background:var(--pink)"></i><span data-i="lgYou"></span></span></div>
+</div>
+</div></section>
+
+<section class="band strip"><div class="wrap">
+<h2 data-i="kH"></h2>
+<p class="sub" data-i="kS"></p>
+<div class="kpis">
+<div class="kpi"><b data-i="k1v"></b><span data-i="k1"></span><em>+2.80%</em></div>
+<div class="kpi"><b data-i="k2v"></b><span data-i="k2"></span><em>+3.88%</em></div>
+<div class="kpi"><b>68.11%</b><span data-i="k3"></span></div>
+<div class="kpi"><b>+1.12%</b><span data-i="k4"></span></div>
+</div>
+<h2 style="font-size:19px" data-i="dH"></h2>
+<p class="sub" style="font-size:14px;margin-bottom:14px" data-i="dS"></p>
+<div class="ladder" id="ladder"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2 data-i="gH"></h2>
+<p class="sub" data-i="gS"></p>
+<div class="tabs" role="group" id="tabs"></div>
+<p class="gsum" id="gsum"></p>
+<div class="bars" id="bars"></div>
+</div></section>
+
+<footer class="band strip"><div class="wrap notes">
+<h2 style="font-size:19px;color:var(--ink)" data-i="nH"></h2>
+<ul data-h="notes"></ul>
+</div></footer>
+
+<script>
+{
+const SRC='https://ws.dgbas.gov.tw/001/Upload/463/relfile/10980/236912/114%E5%B9%B4%E5%8F%97%E5%83%B1%E5%93%A1%E5%B7%A5%E8%96%AA%E8%B3%87%E4%B8%AD%E4%BD%8D%E6%95%B8%E7%B5%B1%E8%A8%88%E7%B5%90%E6%9E%9C%E6%96%B0%E8%81%9E%E7%A8%BF.pdf';
+const T={
+zh:{
+ h1:'114 年全時員工全年總薪資中位數 <b>60.2 萬元</b>，你落在哪裡？',
+ lead:'依主計總處「114 年受僱員工薪資中位數統計結果」，以本國籍全時受僱員工的十分位數與四分位數估算你的薪資排名。',
+ modeAria:'輸入方式',modeY:'年薪（萬元）',modeM:'月薪 × 月數',lAnnual:'全年總薪資',uAnnual:'萬元／年',lMonthly:'月薪',uNT:'元',lMonths:'年領月數',uMonths:'個月',
+ lSex:'性別',lAge:'年齡',none:'不指定',
+ hint:'全年總薪資含經常性薪資、年終及績效獎金、加班費等，不含雇主負擔的勞健保與退休金。',
+ fA:'你的全年總薪資',fMed:'相對中位數 60.2 萬',fMean:'相對平均數 80.6 萬',fD:'所在十分位區間',
+ chH:'本國籍全時員工全年總薪資分布',chS:'粉紅色區域為薪資低於你的員工，曲線以分位數平滑推估。',
+ lgD:'分布密度',lgMed:'中位數 60.2',lgMean:'平均數 80.6',lgYou:'你的位置',
+ kH:'中位數年增 2.80%，但 68.11% 的人領不到平均數',kS:'平均數被高薪族群往上拉；看「一般人」的薪資，中位數比平均數更貼近。',
+ k1v:'60.2 萬',k1:'中位數',k2v:'80.6 萬',k2:'平均數',k3:'低於平均數員工比率',k4:'實質中位數年增（扣除物價）',
+ dH:'十分位階梯（萬元）',dS:'每一階代表 10% 的員工；你所在的區間以粉紅色標示。D9 以上的前 10% 至少領 143.9 萬。',
+ gH:'和你同類的人比一比',gS:'各族群的全年總薪資中位數（本國籍全時員工）；粉紅線是你的薪資。',
+ nH:'怎麼算的',
+ notes:`<li>以本國籍全時員工的 D1–D9 十分位數與 Q1、Q3 四分位數為錨點，在對數薪資上做單調三次插值，求出累積比例。以此推估，平均數 80.6 萬約落在 P68，與官方「低於平均數員工比率 68.11%」相符。</li>
+<li>性別與年齡排名：以該族群的 Q1、中位數、Q3 對應到全體的 Q1、中位數、Q3，在對數尺度上換算後套用全體分布曲線；族群內的四分位數與官方數字吻合，其餘為推估。官方未公布性別 × 年齡交叉資料。</li>
+<li>D1（37.0 萬）以下與 D9（143.9 萬）以上沒有官方切點：低端以基本工資水準為下限、高端依 D8–D9 斜率外推 Pareto 尾端，僅供參考。</li>
+<li>統計對象為工業及服務業受僱員工，不含公部門、農林漁牧業與自營作業者。若含部分工時與產業移工，全體中位數為 56.6 萬、平均數 76.1 萬；部分工時員工中位數 23.0 萬。</li>
+<li>資料來源：<a href="${SRC}">行政院主計總處新聞稿（PDF）</a>。金額單位：萬元／年。</li>`,
+ pct:'百分位',empty:'輸入薪資即可看到排名。',
+ above:(p,t)=>`高於約 ${p}% 的全時員工，位居前 ${t}%。`,
+ below:(p,g)=>`高於約 ${p}% 的全時員工，距中位數還差 ${g}。`,
+ lt1:'不到 1',bottom:'最低 10%',top:'最高 10%',
+ inG:g=>`在${g}中`,gMed:v=>`中位數 ${v}`,all:'全體全時員工',
+ cross:'官方未公布「性別 × 年齡」交叉資料，故分別列出兩種排名。',
+ gsum:(a,n,g)=>`你的薪資高於 <b>${a}</b> / ${n} 個${g}類別的中位數。`,
+ you:'你',axis:'萬元／年',aria:'薪資分布曲線與你的位置',median:'中位',
+ groups:{ind:'行業',city:'縣市',age:'年齡',edu:'教育程度',sex:'性別',size:'公司規模'},
+ money:v=>`${fmtN(v)} 萬`,tick:v=>String(v),title:'114年薪資落點 | Taiwan Salary Rank 2025'
+},
+en:{
+ h1:'Half of Taiwan’s full-time employees earned under <b>NT$602,000</b> in 2025. Where do you stand?',
+ lead:'Based on DGBAS’s 2025 (ROC year 114) employee earnings median release. Your rank is estimated from the deciles and quartiles of total annual earnings for full-time employees of ROC nationality.',
+ modeAria:'Input mode',modeY:'Annual pay',modeM:'Monthly × months',lAnnual:'Total annual earnings',uAnnual:'NT$ thousand / yr',lMonthly:'Monthly pay',uNT:'NT$',lMonths:'Months paid',uMonths:'months',
+ lSex:'Gender',lAge:'Age',none:'Any',
+ hint:'Total annual earnings include regular pay, year-end and performance bonuses and overtime; employer insurance and pension contributions are excluded.',
+ fA:'Your annual earnings',fMed:'vs median NT$602k',fMean:'vs mean NT$806k',fD:'Decile band',
+ chH:'Distribution of annual earnings, full-time employees',chS:'The pink area is everyone earning less than you; the curve is smoothed from official percentiles.',
+ lgD:'Density',lgMed:'Median 602k',lgMean:'Mean 806k',lgYou:'You',
+ kH:'The median rose 2.80%, yet 68.11% earn less than the mean',kS:'High earners pull the mean up; the median is closer to what a typical worker takes home.',
+ k1v:'NT$602k',k1:'Median',k2v:'NT$806k',k2:'Mean',k3:'Share earning below the mean',k4:'Real median growth (inflation-adjusted)',
+ dH:'Decile ladder (NT$ thousand)',dS:'Each step is 10% of employees; your band is shown in pink. The top 10% earn at least NT$1.439 million.',
+ gH:'Compare with your peers',gS:'Median annual earnings by group (full-time employees of ROC nationality); the pink line is you.',
+ nH:'Method',
+ notes:`<li>Anchored on the official D1–D9 deciles and Q1/Q3 quartiles, a monotone cubic interpolation on log earnings gives the cumulative share. As a check, the mean (NT$806k) lands at about P68, matching the official 68.11% of employees below the mean.</li>
+<li>Gender and age ranks map each group’s Q1, median and Q3 onto the overall quartiles on a log scale, then use the overall curve. Group quartiles match the official figures; everything else is an estimate. No gender × age cross-tabulation is published.</li>
+<li>No official cut points exist below D1 (NT$370k) or above D9 (NT$1.439m): the low end is floored near the minimum wage and the top tail is extrapolated as a Pareto tail from the D8–D9 slope.</li>
+<li>Covers employees in industry and services; excludes the public sector, agriculture and the self-employed. Including part-timers and migrant workers, the median is NT$566k and the mean NT$761k; the part-time median is NT$230k.</li>
+<li>Source: <a href="${SRC}">DGBAS, Executive Yuan press release (PDF, Chinese)</a>. Amounts are NT$ per year.</li>`,
+ pct:'percentile',empty:'Enter your pay to see your rank.',
+ above:(p,t)=>`You earn more than about ${p}% of full-time employees — top ${t}%.`,
+ below:(p,g)=>`You earn more than about ${p}% of full-time employees, ${g} below the median.`,
+ lt1:'under 1',bottom:'Bottom 10%',top:'Top 10%',
+ inG:g=>`Among ${g}`,gMed:v=>`median ${v}`,all:'all full-time',
+ cross:'No gender × age cross-tabulation is published, so the two ranks are shown separately.',
+ gsum:(a,n,g)=>`Your pay is above the median of <b>${a}</b> of ${n} ${g} groups.`,
+ you:'You',axis:'NT$ thousand / yr',aria:'Earnings distribution curve with your position',median:'median',
+ groups:{ind:'industry',city:'city/county',age:'age',edu:'education',sex:'gender',size:'firm size'},
+ money:v=>`NT$${fmtN(v*10,0)}k`,tick:v=>`${v*10}k`,title:'Taiwan Salary Rank 2025 | 114年薪資落點'
+}};
+const fmtN=(v,d=1)=>v.toLocaleString('en-US',{maximumFractionDigits:d});
+
+const MED=60.2,MEAN=80.6;
+const DEC=[37.0,42.0,47.7,53.0,60.2,69.6,83.9,106.0,143.9];
+const ALPHA=Math.log(2)/Math.log(143.9/106.0);
+const P95=143.9*Math.pow(2,1/ALPHA);
+const PTS=[[28,1],[37,10],[42,20],[45,25],[47.7,30],[53,40],[60.2,50],[69.6,60],[83.9,70],[93.6,75],[106,80],[143.9,90],[P95,95]];
+const X=PTS.map(p=>Math.log(p[0])),Y=PTS.map(p=>p[1]),n=X.length,d=[],m=[];
+for(let i=0;i<n-1;i++)d.push((Y[i+1]-Y[i])/(X[i+1]-X[i]));
+m[0]=d[0];m[n-1]=d[n-2];
+for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
+for(let i=0;i<n-1;i++){const a=m[i]/d[i],b=m[i+1]/d[i],s=a*a+b*b;if(s>9){const t=3/Math.sqrt(s);m[i]=t*a*d[i];m[i+1]=t*b*d[i]}}
+const cdf=x=>{
+ if(x<=0)return 0;
+ if(x<=28)return Math.max(0.05,Math.pow(x/28,10));
+ if(x>=P95)return 100-10*Math.pow(x/143.9,-ALPHA);
+ const lx=Math.log(x);let i=0;while(i<n-2&&lx>X[i+1])i++;
+ const h=X[i+1]-X[i],t=(lx-X[i])/h,t2=t*t,t3=t2*t;
+ return (2*t3-3*t2+1)*Y[i]+(t3-2*t2+t)*h*m[i]+(-2*t3+3*t2)*Y[i+1]+(t3-t2)*h*m[i+1];
+};
+const raw=x=>Math.max(0,(cdf(x*1.005)-cdf(x/1.005))/(2*Math.log(1.005)));
+const dens=x=>{let s=0,w=0;for(let k=-12;k<=12;k++){const z=k/6,g=Math.exp(-z*z/2),u=x*Math.exp(z*0.07);s+=g*raw(u);w+=g}return s/w/x};
+const OQ=[45.0,60.2,93.6];
+const gcdf=(x,q)=>{const lx=Math.log(x),a=q.map(Math.log),b=OQ.map(Math.log),i=lx<a[1]?0:1,s=(b[i+1]-b[i])/(a[i+1]-a[i]);return cdf(Math.exp(b[i]+(lx-a[i])*s))};
+
+// [id, 中文, English, Q1, median, Q3]
+const SEX=[['m','男性','men',47.7,65.6,104.7],['f','女性','women',42.8,55.3,81.6]];
+const AGE=[['a1','未滿 25 歲','under 25',38.0,45.8,55.2],['a2','25–29 歲','ages 25–29',43.7,55.3,76.0],['a3','30–39 歲','ages 30–39',46.2,62.5,92.9],['a4','40–49 歲','ages 40–49',47.2,66.0,105.1],['a5','50–64 歲','ages 50–64',45.9,61.6,105.2],['a6','65 歲以上','65 and over',37.3,46.3,62.6]];
+// [中文, English, median, YoY%]
+const GROUPS={
+ ind:[['製造業','Manufacturing',67.1,3.34],['　電子零組件','  Electronic parts',107.7,6.47],['　電腦電子光學','  Computers & optics',104.6,.88],['電力及燃氣','Electricity & gas',112.6,-.19],['用水及污染整治','Water & remediation',53.6,5.62],['營建工程','Construction',53.1,4.19],['批發及零售','Wholesale & retail',54.5,3.95],['運輸及倉儲','Transport & storage',71.4,2.84],['住宿及餐飲','Hotels & food service',47.6,.63],['出版影音及資通訊','Publishing, media & ICT',85.1,2.12],['金融及保險','Finance & insurance',114.3,1.69],['不動產','Real estate',54.5,.32],['專業科學技術','Professional & technical',69.0,3.05],['支援服務','Support services',47.4,1.90],['教育','Education',41.5,2.57],['醫療保健社工','Health & social work',68.4,2.67],['藝術娛樂休閒','Arts & recreation',44.5,3.30],['其他服務','Other services',39.8,3.19]],
+ city:[['新竹市','Hsinchu City',93.9],['新竹縣','Hsinchu County',76.2],['臺北市','Taipei',75.6],['桃園市','Taoyuan',63.4],['苗栗縣','Miaoli',61.0],['新北市','New Taipei',57.3],['基隆市','Keelung',56.4],['高雄市','Kaohsiung',55.8],['臺南市','Tainan',55.3],['雲林縣','Yunlin',54.8],['臺中市','Taichung',53.2],['宜蘭縣','Yilan',52.3],['嘉義縣','Chiayi County',51.5],['花蓮縣','Hualien',51.4],['南投縣','Nantou',50.9],['嘉義市','Chiayi City',50.5],['澎湖縣','Penghu',50.1],['屏東縣','Pingtung',49.1],['臺東縣','Taitung',49.1],['彰化縣','Changhua',48.3]],
+ age:[['未滿 25 歲','Under 25',45.8,2.66],['25–29 歲','25–29',55.3,2.92],['30–39 歲','30–39',62.5,2.73],['40–49 歲','40–49',66.0,2.14],['50–64 歲','50–64',61.6,2.87],['65 歲以上','65+',46.3,2.71]],
+ edu:[['國中及以下','Junior high or less',46.5,2.36],['高中（職）','Senior high / vocational',50.7,2.21],['專科及大學','College / university',62.7,2.78],['研究所','Graduate school',116.6,2.47]],
+ sex:[['男性','Men',65.6,2.85],['女性','Women',55.3,3.40]],
+ size:[['4 人以下','1–4 staff',41.0,3.16],['5–99 人','5–99',51.6,2.72],['100–299 人','100–299',66.4,2.97],['300–499 人','300–499',71.6,2.84],['500 人以上','500+',92.8,3.06]]
+};
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let L='zh',mode='Y',group='ind',cur=72;
+const t=()=>T[L],nm=r=>L==='zh'?r[0]:r[1],nmQ=r=>L==='zh'?r[1]:r[2];
+
+function annual(){
+ if(mode==='Y'){const v=parseFloat($('annual').value)||0;return L==='zh'?v:v/10}
+ return ((parseFloat($('monthly').value)||0)*(parseFloat($('months').value)||0))/10000;
+}
+function applyLang(next){
+ if(next!==L){const v=parseFloat($('annual').value);if(!isNaN(v))$('annual').value=next==='en'?Math.round(v*10):+(v/10).toFixed(1);L=next}
+ const D=t();
+ document.documentElement.lang=L==='zh'?'zh-Hant':'en';document.title=D.title;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=D[e.dataset.i]);
+ document.querySelectorAll('[data-h]').forEach(e=>e.innerHTML=D[e.dataset.h]);
+ document.querySelectorAll('[data-a]').forEach(e=>e.setAttribute('aria-label',D[e.dataset.a]));
+ $('annual').step=L==='zh'?'0.1':'1';
+ $('lzh').setAttribute('aria-pressed',L==='zh');$('len').setAttribute('aria-pressed',L==='en');
+ $('svg').setAttribute('aria-label',D.aria);
+ const opts=(el,list)=>{const v=el.value;el.innerHTML=`<option value="">${D.none}</option>`+list.map(r=>`<option value="${r[0]}">${L==='zh'?r[1]:r[2][0].toUpperCase()+r[2].slice(1)}</option>`).join('');el.value=v};
+ opts($('sex'),SEX);opts($('age'),AGE);
+ if(location.hash!=='#'+L)history.replaceState(null,'','#'+L);
+ drawTabs();update();
+}
+function setMode(k){mode=k;$('mY').setAttribute('aria-pressed',k==='Y');$('mM').setAttribute('aria-pressed',k==='M');$('fY').hidden=k!=='Y';$('fM').hidden=k!=='M';update()}
+
+function update(){
+ const D=t();cur=annual();
+ const pr=Math.min(99.9,Math.max(0,cur>0?cdf(cur):0)),P=v=>v<1?D.lt1:Math.round(v);
+ if(cur<=0){$('pct').textContent='–';$('verdict').textContent=D.empty}
+ else{
+  $('pct').innerHTML='P'+(pr<1?'&lt;1':Math.round(pr))+`<small>${D.pct}</small>`;
+  $('verdict').textContent=pr>=50?D.above(Math.round(pr),Math.max(1,Math.round(100-pr))):D.below(P(pr),D.money(MED-cur));
+ }
+ $('fA').textContent=D.money(cur);
+ const r=(v,b)=>{const x=(v/b-1)*100;return (x>=0?'+':'')+x.toFixed(1)+'%'};
+ $('fMed').textContent=cur>0?r(cur,MED):'–';
+ $('fMean').textContent=cur>0?r(cur,MEAN):'–';
+ let di=DEC.findIndex(v=>cur<v);if(di<0)di=9;
+ $('fD').textContent=cur>0?(di===0?D.bottom:di===9?D.top:`D${di}–D${di+1}`):'–';
+ const sx=SEX.find(r=>r[0]===$('sex').value),ag=AGE.find(r=>r[0]===$('age').value);
+ const rows=[[D.all,D.gMed(D.money(MED)),pr,1]];
+ for(const g of [sx,ag])if(g)rows.push([nmQ(g),D.gMed(D.money(g[4])),gcdf(cur,g.slice(3,6))]);
+ $('ranks').innerHTML=cur>0?rows.map(r=>{const v=Math.min(99.9,Math.max(0,r[2]));return `<div class="rk${r[3]?' all':''}"><div class="t">${D.inG(r[0])}<small>${r[1]}</small></div><div class="tr"><i style="width:${v.toFixed(1)}%"></i></div><b>P${v<1?'&lt;1':Math.round(v)}</b></div>`}).join('')+(sx&&ag?`<p class="hint" style="margin:0">${D.cross}</p>`:''):'';
+ store.set('sal',JSON.stringify({L,mode,a:$('annual').value,m:$('monthly').value,n:$('months').value,g:group,sx:$('sex').value,ag:$('age').value}));
+ drawLadder(cur>0?di:-1);draw();drawBars();
+}
+
+function drawLadder(di){
+ const D=t();
+ $('ladder').innerHTML=DEC.map((v,i)=>{const me=(di===i+1)||(di===0&&i===0)||(di===9&&i===8);return `<div class="step${me?' me':''}"><div class="v">${L==='zh'?v:Math.round(v*10)}</div><div class="bar" style="height:${(v/160*100).toFixed(1)}%"></div><div class="k">D${i+1}${i===4?'<br>'+D.median:''}</div></div>`}).join('');
+}
+
+const svg=$('svg');
+function draw(){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const D=t(),narrow=W<520,Lp=12,R=12,Tp=46,B=34,x0=25,x1=narrow?200:260;
+ const sx=v=>Lp+(v-x0)/(x1-x0)*(W-Lp-R);
+ let pts=[],ym=0;
+ for(let v=x0;v<=x1;v+=0.5){const y=dens(v);pts.push([v,y]);if(y>ym)ym=y}
+ const sy=y=>H-B-y/ym*(H-B-Tp);
+ const path=pts.map((p,i)=>(i?'L':'M')+sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join('');
+ const area=path+`L${sx(x1)},${H-B}L${sx(x0)},${H-B}Z`;
+ const c=Math.min(Math.max(cur,x0),x1),cx=sx(c);
+ const ticks=(narrow?[40,80,120,160,200]:[40,60,80,100,120,140,160,180,200,220]).map(v=>`<line x1="${sx(v)}" x2="${sx(v)}" y1="${H-B}" y2="${H-B+5}" stroke="#a9c3dc"/><text x="${sx(v)}" y="${H-B+20}" fill="#a9c3dc" font-size="13" text-anchor="middle">${D.tick(v)}</text>`).join('');
+ const vline=(v,col,lab,y)=>{const x=sx(v),anc=x>W-110?'end':'start',dx=anc==='end'?-6:6;return `<line x1="${x}" x2="${x}" y1="${y}" y2="${H-B}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 4"/><text x="${x+dx}" y="${y+4}" fill="${col}" font-size="13" text-anchor="${anc}">${lab}</text>`};
+ const me=cur>0?(()=>{const y=sy(dens(c)),anc=cx>W-120?'end':cx<120?'start':'middle';return `<line x1="${cx}" x2="${cx}" y1="${y-26}" y2="${H-B}" stroke="#ff5c8a" stroke-width="2.5"/><circle cx="${cx}" cy="${y}" r="6" fill="#ff5c8a" stroke="#fff" stroke-width="2"/><text x="${cx}" y="${y-32}" fill="#ff5c8a" font-size="15" font-weight="700" text-anchor="${anc}">${D.you} ${D.money(cur)}${cur>x1?' →':''}</text>`})():'';
+ svg.innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff" stop-opacity=".45"/><stop offset="1" stop-color="#8fd3ff" stop-opacity=".04"/></linearGradient><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5c8a" stop-opacity=".75"/><stop offset="1" stop-color="#ff5c8a" stop-opacity=".2"/></linearGradient><clipPath id="cl"><rect x="0" y="0" width="${cur>0?cx:0}" height="${H}"/></clipPath></defs>
+ <path d="${area}" fill="url(#g)"/><path d="${area}" fill="url(#gp)" clip-path="url(#cl)"/><path d="${path}" fill="none" stroke="#8fd3ff" stroke-width="2.5"/>
+ <line x1="${Lp}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="#a9c3dc"/>${ticks}
+ ${vline(MED,'#ffffff',D.lgMed,14)}${vline(MEAN,'#ffd166',D.lgMean,32)}${me}
+ <text x="${W-R}" y="${H-4}" fill="#a9c3dc" font-size="13" text-anchor="end">${D.axis}</text>`;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+function drawTabs(){$('tabs').setAttribute('aria-label',L==='zh'?'比較族群':'Compare by');$('tabs').innerHTML=Object.keys(GROUPS).map(k=>{const s=t().groups[k];return `<button data-g="${k}" aria-pressed="${k===group}">${L==='zh'?s:s[0].toUpperCase()+s.slice(1)}</button>`}).join('')}
+function drawBars(){
+ const D=t(),rows=GROUPS[group],mx=Math.max(...rows.map(r=>r[2]),Math.min(cur,180))*1.06;
+ const above=rows.filter(r=>cur>=r[2]).length;
+ $('gsum').innerHTML=cur>0?D.gsum(above,rows.length,D.groups[group]):'';
+ const pos=Math.min(cur,mx)/mx*100;
+ $('bars').innerHTML=rows.map((r,i)=>`<div class="br${cur>=r[2]?' over':''}"><div class="t">${nm(r)}</div><div class="track"><div class="fill" style="width:${(r[2]/mx*100).toFixed(1)}%"></div>${cur>0?`<div class="mark" style="left:${pos}%"></div>${i===0?`<div class="marklab" style="left:${pos}%">${D.you} ${D.money(cur)}</div>`:''}`:''}</div><div class="n">${L==='zh'?r[2]:Math.round(r[2]*10)+'k'}${r[3]!=null?`<small>${r[3]>=0?'+':''}${r[3].toFixed(2)}%</small>`:''}</div></div>`).join('');
+ $('bars').style.marginTop=cur>0?'30px':'0';
+}
+
+$('mY').addEventListener('click',()=>setMode('Y'));
+$('mM').addEventListener('click',()=>setMode('M'));
+$('lzh').addEventListener('click',()=>applyLang('zh'));
+$('len').addEventListener('click',()=>applyLang('en'));
+['annual','monthly','months'].forEach(id=>$(id).addEventListener('input',update));
+['sex','age'].forEach(id=>$(id).addEventListener('change',update));
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;group=b.dataset.g;drawTabs();update()});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='zh'||h==='en')applyLang(h)});
+
+let start='zh',saved=null;
+try{saved=JSON.parse(store.get('sal')||'null')}catch(e){}
+if(saved&&(saved.L==='zh'||saved.L==='en')){L=saved.L;start=saved.L;$('annual').value=saved.a;$('monthly').value=saved.m;$('months').value=saved.n;if(GROUPS[saved.g])group=saved.g;mode=saved.mode==='M'?'M':'Y'}
+else if(/^en/i.test(navigator.language||''))start='en';
+const h=location.hash.slice(1);if(h==='zh'||h==='en')start=h;
+if(start!==L)applyLang(start);else applyLang(L);
+if(saved){if(SEX.some(r=>r[0]===saved.sx))$('sex').value=saved.sx;if(AGE.some(r=>r[0]===saved.ag))$('age').value=saved.ag}
+setMode(mode);
+}
+</script>
+</body>
+</html>
